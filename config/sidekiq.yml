@@ -1,0 +1,13 @@
+# config/sidekiq.yml
+:concurrency: 5
+:queues:
+  - default
+  - mailers
+  - high_priority
+  - low_priority
+
+production:
+  :concurrency: 10
+
+development:
+  :concurrency: 2

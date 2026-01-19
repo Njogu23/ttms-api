@@ -1,0 +1,22 @@
+# config/database.yml
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= ENV.fetch("POSTGRES_USER") { "postgres" } %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") { "" } %>
+  host: <%= ENV.fetch("POSTGRES_HOST") { "localhost" } %>
+
+development:
+  <<: *default
+  database: ttms_development
+
+test:
+  <<: *default
+  database: ttms_test
+
+production:
+  <<: *default
+  database: ttms_production
+  username: ttms
+  password: <%= ENV["TTMS_DATABASE_PASSWORD"] %>
