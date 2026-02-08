@@ -2,6 +2,8 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
+  devise_for :users
+ resources :agencies
   # Mount Sidekiq web UI (development only for now)
   mount Sidekiq::Web => "/sidekiq" if Rails.env.development?
 

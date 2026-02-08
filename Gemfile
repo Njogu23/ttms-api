@@ -86,18 +86,18 @@ gem "faker"                     # Generate seed data
 group :development, :test do
   gem "dotenv-rails"
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
-  
+
   # Security & Code Quality
   gem "bundler-audit", require: false
   gem "brakeman", require: false
   gem "rubocop-rails-omakase", require: false
-  
+
   # Testing
   gem "rspec-rails"             # Testing framework
   gem "factory_bot_rails"       # Test data factories
   gem "shoulda-matchers"        # RSpec matchers
   gem "database_cleaner-active_record"  # Clean DB between tests
-  
+
   # Development helpers
   gem "pry-rails"               # Better console
   gem "annotate"                # Add schema info to models
@@ -122,10 +122,10 @@ group :production do
   # Error tracking (choose ONE)
   gem "sentry-ruby"             # Modern error tracking
   gem "sentry-rails"
-  
+
   # Alternative:
   # gem "rollbar"               # Another popular option
-  
+
   # Performance monitoring (optional, can add later)
   # gem "scout_apm"             # Application monitoring
 end

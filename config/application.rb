@@ -64,6 +64,9 @@ module Ttms
       #{config.root}/app/services
     ]
 
+  # Add tenant middleware
+  # config.middleware.use TenantMiddleware
+
   # === TIMEZONE ===
   # Set to Nairobi for Kenya-based operations
   config.time_zone = "Nairobi"
