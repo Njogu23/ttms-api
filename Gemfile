@@ -89,7 +89,7 @@ group :development, :test do
 
   # Security & Code Quality
   gem "bundler-audit", require: false
-  gem "brakeman", require: false
+  gem "brakeman", "~> 8.0", require: false
   gem "rubocop-rails-omakase", require: false
 
   # Testing
