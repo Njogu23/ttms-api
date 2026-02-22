@@ -5,7 +5,7 @@ class CreateJwtDenylist < ActiveRecord::Migration[8.1]
       t.datetime :exp, null: false
       t.timestamps
     end
-    
+
     add_index :jwt_denylist, :jti
   end
 end

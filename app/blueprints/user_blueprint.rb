@@ -1,6 +1,5 @@
 # app/blueprints/user_blueprint.rb
-class UserBlueprint < BaseBlueprint 
-  
+class UserBlueprint < BaseBlueprint
   fields :id, :email, :first_name, :last_name, :role, :active
 
   field :full_name do |user|

@@ -5,16 +5,16 @@ module AuthHelpers
       post '/api/v1/auth/login', params: {
         user: { email: user.email, password: user.password }
       }, as: :json
-  
+
       response.headers['Authorization']
     end
-  
+
     # Sets auth header for subsequent requests
     def auth_headers(token)
       { 'Authorization' => token, 'Content-Type' => 'application/json' }
     end
-  end
-  
+end
+
   RSpec.configure do |config|
     config.include AuthHelpers, type: :request
   end

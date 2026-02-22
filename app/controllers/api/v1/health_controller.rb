@@ -22,16 +22,16 @@ module Api
       private
 
       def try_set_current_tenant
-        token = request.headers['Authorization']&.split(' ')&.last
+        token = request.headers["Authorization"]&.split(" ")&.last
         return unless token
 
         payload = decode_jwt(token)
         return unless payload
 
         # Check if token has been revoked (logout adds it to denylist)
-        return if JwtDenylist.exists?(jti: payload['jti'])
+        return if JwtDenylist.exists?(jti: payload["jti"])
 
-        user = User.find_by(id: payload['sub'])
+        user = User.find_by(id: payload["sub"])
         return unless user
 
         Current.user = user
@@ -43,7 +43,7 @@ module Api
           token,
           Rails.application.credentials.devise_jwt_secret_key!,
           true,
-          algorithms: ['HS256']
+          algorithms: [ "HS256" ]
         ).first
       rescue JWT::DecodeError
         nil

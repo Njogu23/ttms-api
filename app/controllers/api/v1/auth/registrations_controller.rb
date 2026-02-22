@@ -27,15 +27,15 @@ module Api
           if resource.persisted?
             # Manually issue JWT token since we bypassed Devise's sign_in
             token = Warden::JWTAuth::UserEncoder.new.call(resource, :user, nil).first
-            response.headers['Authorization'] = "Bearer #{token}"
+            response.headers["Authorization"] = "Bearer #{token}"
 
             render json: {
-              message: 'Signed up successfully',
+              message: "Signed up successfully",
               user: UserBlueprint.render_as_hash(resource)
             }, status: :created
           else
             render json: {
-              message: 'Signup failed',
+              message: "Signup failed",
               errors: resource.errors.full_messages
             }, status: :unprocessable_entity
           end

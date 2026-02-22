@@ -26,7 +26,7 @@ RSpec.describe 'Api::V1::Auth::Sessions', type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.headers['Authorization']).to be_present
-        
+
         json = JSON.parse(response.body)
         expect(json['message']).to eq('Logged in successfully')
         expect(json['user']['email']).to eq(user.email)
@@ -59,7 +59,7 @@ RSpec.describe 'Api::V1::Auth::Sessions', type: :request do
       delete '/api/v1/auth/logout', headers: { 'Authorization' => token }
 
       expect(response).to have_http_status(:ok)
-      
+
       json = JSON.parse(response.body)
       expect(json['message']).to eq('Logged out successfully')
     end

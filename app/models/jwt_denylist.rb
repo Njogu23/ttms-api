@@ -1,10 +1,10 @@
 class JwtDenylist < ApplicationRecord
     include Devise::JWT::RevocationStrategies::Denylist
-  
-    self.table_name = 'jwt_denylist'
-    
+
+    self.table_name = "jwt_denylist"
+
     # Clean up expired tokens periodically
     def self.cleanup_expired
-      where('exp < ?', Time.current).delete_all
+      where("exp < ?", Time.current).delete_all
     end
-  end
+end
