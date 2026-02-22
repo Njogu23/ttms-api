@@ -1,25 +1,34 @@
 # config/routes.rb
-require "sidekiq/web"
-
 Rails.application.routes.draw do
-  devise_for :users
- resources :agencies
-  # Mount Sidekiq web UI (development only for now)
-  mount Sidekiq::Web => "/sidekiq" if Rails.env.development?
+  require 'sidekiq/web'
 
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  devise_for :users,
+             path: 'api/v1/auth',
+             path_names: {
+               sign_in: 'login',
+               sign_out: 'logout',
+               registration: 'signup'
+             },
+             controllers: {
+               sessions: 'api/v1/auth/sessions',
+               registrations: 'api/v1/auth/registrations'
+             }
 
   namespace :api do
     namespace :v1 do
-      get "health", to: "health#show"
+      # Health check (public)
+      get 'health', to: 'health#show'
+
+      # Agency management (admin only - enforced via Pundit in controller)
+      get  'agencies', to: 'agencies#show'
+      patch 'agencies', to: 'agencies#update'
+
+      # Protected routes (uncomment as you build them)
+      # resources :leads
+      # resources :trips
     end
   end
 
+  # Rails default health check
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end
