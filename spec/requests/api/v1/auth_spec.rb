@@ -17,15 +17,13 @@ RSpec.describe "Authentication Flow", type: :request do
           password: 'Password1!',
           password_confirmation: 'Password1!',
           first_name: 'Jane',
-          last_name: 'Doe',
-          role: 'agent',
-          agency_id: agency.id
+          last_name: 'Doe'
         }
       }
     end
 
     it "creates a user and returns a JWT token" do
-      post '/api/v1/auth/signup', params: valid_params, as: :json
+      post '/api/v1/auth/signup', params: valid_params, headers: { "X-Agency-Subdomain" => agency.subdomain }, as: :json
        puts "\n>>> SIGNUP RESPONSE: #{response.body}\n"
       expect(response).to have_http_status(:created)
       expect(response.headers['Authorization']).to be_present
