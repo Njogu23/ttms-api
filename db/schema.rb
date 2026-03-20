@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_20_200002) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_20_210003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,74 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_20_200002) do
     t.string "jti", null: false
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylist_on_jti"
+  end
+
+  create_table "quotation_days", force: :cascade do |t|
+    t.bigint "agency_id", null: false
+    t.datetime "created_at", null: false
+    t.date "date"
+    t.integer "day_number", null: false
+    t.text "description"
+    t.integer "position"
+    t.bigint "quotation_id", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agency_id"], name: "index_quotation_days_on_agency_id"
+    t.index ["position"], name: "index_quotation_days_on_position"
+    t.index ["quotation_id", "day_number"], name: "index_quotation_days_on_quotation_id_and_day_number", unique: true
+    t.index ["quotation_id"], name: "index_quotation_days_on_quotation_id"
+  end
+
+  create_table "quotation_items", force: :cascade do |t|
+    t.bigint "agency_id", null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.text "notes"
+    t.integer "position"
+    t.integer "quantity", default: 1, null: false
+    t.bigint "quotation_day_id", null: false
+    t.bigint "rate_id"
+    t.bigint "service_id"
+    t.integer "total_cost_cents", default: 0, null: false
+    t.integer "total_price_cents", default: 0, null: false
+    t.integer "unit_cost_cents", default: 0, null: false
+    t.integer "unit_price_cents", default: 0, null: false
+    t.string "unit_type"
+    t.datetime "updated_at", null: false
+    t.index ["agency_id"], name: "index_quotation_items_on_agency_id"
+    t.index ["position"], name: "index_quotation_items_on_position"
+    t.index ["quotation_day_id"], name: "index_quotation_items_on_quotation_day_id"
+    t.index ["rate_id"], name: "index_quotation_items_on_rate_id"
+    t.index ["service_id"], name: "index_quotation_items_on_service_id"
+  end
+
+  create_table "quotations", force: :cascade do |t|
+    t.bigint "agency_id", null: false
+    t.string "client_email"
+    t.string "client_name", null: false
+    t.string "client_phone"
+    t.datetime "created_at", null: false
+    t.string "currency", default: "USD", null: false
+    t.decimal "default_markup_percentage", precision: 10, scale: 4, default: "0.0"
+    t.integer "group_size"
+    t.string "markup_type", default: "percentage", null: false
+    t.text "notes"
+    t.integer "number_of_rooms"
+    t.integer "profit_cents", default: 0
+    t.string "quotation_number"
+    t.string "status", default: "draft", null: false
+    t.string "title", null: false
+    t.integer "total_cost_cents", default: 0
+    t.integer "total_price_cents", default: 0
+    t.date "travel_end_date"
+    t.date "travel_start_date"
+    t.datetime "updated_at", null: false
+    t.date "valid_until"
+    t.index ["agency_id", "quotation_number"], name: "index_quotations_on_agency_id_and_quotation_number", unique: true
+    t.index ["agency_id"], name: "index_quotations_on_agency_id"
+    t.index ["status"], name: "index_quotations_on_status"
+    t.index ["travel_start_date"], name: "index_quotations_on_travel_start_date"
   end
 
   create_table "rates", force: :cascade do |t|
@@ -115,6 +183,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_20_200002) do
     t.index ["role"], name: "index_users_on_role"
   end
 
+  add_foreign_key "quotation_days", "agencies"
+  add_foreign_key "quotation_days", "quotations"
+  add_foreign_key "quotation_items", "agencies"
+  add_foreign_key "quotation_items", "quotation_days"
+  add_foreign_key "quotation_items", "rates"
+  add_foreign_key "quotation_items", "services"
+  add_foreign_key "quotations", "agencies"
   add_foreign_key "rates", "agencies"
   add_foreign_key "rates", "services"
   add_foreign_key "services", "agencies"

@@ -30,6 +30,16 @@ Rails.application.routes.draw do
         end
       end
 
+      # Quotations → Days → Items
+      resources :quotations do
+        member do
+          post :recalculate
+        end
+        resources :quotation_days do
+          resources :quotation_items
+        end
+      end
+
       # Protected routes (uncomment as you build them)
       # resources :leads
       # resources :trips

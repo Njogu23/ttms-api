@@ -8,6 +8,6 @@ class SupplierBlueprint < BaseBlueprint
   view :with_services do
     include_view :default
 
-    association :services, blueprint: ServiceBlueprint
+    association :services, blueprint: ServiceBlueprint, view: :with_rates
   end
 end

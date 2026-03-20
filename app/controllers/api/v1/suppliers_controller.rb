@@ -10,7 +10,7 @@ module Api
 
       def show
         authorize @supplier
-        render json: SupplierBlueprint.render(@supplier)
+        render json: SupplierBlueprint.render(@supplier, view: :with_services)
       end
 
       def create
