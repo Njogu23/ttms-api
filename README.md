@@ -139,76 +139,91 @@ Key features:
 ```bash
 git clone <repo-url>
 cd <repo-folder>
+```
 
-Install dependencies:
+2. Install dependencies:
 
+```bash
 bundle install
+```
 
-Set up environment variables:
+3. Set up environment variables:
 
+```bash
 cp .env.example .env
 # Fill in database, Stripe, JWT secrets, etc.
+```
 
-Setup database:
+4. Setup database:
 
+```bash
 rails db:create
 rails db:migrate
 rails db:seed
+```
 
-Start Rails server:
+5. Set up pre-push hooks:
 
+```bash
+cp bin/pre-push .git/hooks/pre-push
+chmod +x .git/hooks/pre-push
+```
+
+This installs a Git pre-push hook that automatically runs the following checks before every `git push`:
+
+- **RuboCop** — code linting and style enforcement
+- **RSpec** — full test suite
+- **Bundler Audit** — dependency vulnerability scanning
+- **Brakeman** — static security analysis
+
+If any check fails, the push is blocked until the issue is resolved.
+
+6. Start Rails server:
+
+```bash
 rails s
+```
 
-Optional: Start background jobs
+7. Optional: Start background jobs
 
+```bash
 # For solid_queue
 rails queue:work
 # Or for Sidekiq
 bundle exec sidekiq
-Testing
-
-Run RSpec tests:
-
-bundle exec rspec
-
-Factories and seed data are available via FactoryBot and Faker
-
-Error Handling & Monitoring
-
-Standardized JSON responses for:
-
-ActiveRecord::RecordNotFound → 404
-
-ActiveRecord::RecordInvalid → 422
-
-Pundit::NotAuthorizedError → 403
-
-Production error tracking via Sentry
-
-Bullet gem used in development to detect N+1 queries
-
-Notes
-
-API is JSON-only
-
-Cross-origin requests are allowed (e.g., for Next.js front-end)
-
-Designed to scale with multi-tenancy and async job processing
-
-Versioned endpoints (/api/v1) allow smooth API upgrades
-
-
-This README gives **a newcomer a solid understanding** of:
-
-- What the system does
-- How it is structured
-- Key components & dependencies
-- Setup and usage instructions
-- API endpoint overview
-- Background job and tenancy design
+```
 
 ---
 
-If you want, I can also **add a visual architecture diagram** in Markdown using Mermaid or ASCII to illustrate **user → agency → API → jobs → database flow**, which makes it even clearer for new developers.  
+## Testing
 
-Do you want me to do that next?
+Run RSpec tests:
+
+```bash
+bundle exec rspec
+```
+
+Factories and seed data are available via FactoryBot and Faker.
+
+---
+
+## Error Handling & Monitoring
+
+Standardized JSON responses for:
+
+- `ActiveRecord::RecordNotFound` → 404
+- `ActiveRecord::RecordInvalid` → 422
+- `Pundit::NotAuthorizedError` → 403
+
+Production error tracking via Sentry.
+
+Bullet gem used in development to detect N+1 queries.
+
+---
+
+## Notes
+
+- API is JSON-only
+- Cross-origin requests are allowed (e.g., for Next.js front-end)
+- Designed to scale with multi-tenancy and async job processing
+- Versioned endpoints (`/api/v1`) allow smooth API upgrades
