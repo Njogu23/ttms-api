@@ -23,6 +23,7 @@ User.find_or_create_by!(email: "admin@demo.com", agency: demo_agency) do |u|
   u.first_name = "Alice"
   u.last_name  = "Admin"
   u.password   = "password123"
+  u.password_confirmation = "password123"
   u.role       = "admin"
   u.active     = true
 end
@@ -31,6 +32,7 @@ User.find_or_create_by!(email: "agent@demo.com", agency: demo_agency) do |u|
   u.first_name = "Bob"
   u.last_name  = "Agent"
   u.password   = "password123"
+  u.password_confirmation = "password123"
   u.role       = "agent"
   u.active     = true
 end
@@ -39,6 +41,7 @@ User.find_or_create_by!(email: "ops@demo.com", agency: demo_agency) do |u|
   u.first_name = "Carol"
   u.last_name  = "Operations"
   u.password   = "password123"
+  u.password_confirmation = "password123"
   u.role       = "operations"
   u.active     = true
 end
@@ -47,6 +50,7 @@ User.find_or_create_by!(email: "finance@demo.com", agency: demo_agency) do |u|
   u.first_name = "Dave"
   u.last_name  = "Finance"
   u.password   = "password123"
+  u.password_confirmation = "password123"
   u.role       = "finance"
   u.active     = true
 end
@@ -56,6 +60,7 @@ User.find_or_create_by!(email: "admin@sunset.com", agency: sunset_agency) do |u|
   u.first_name = "Eve"
   u.last_name  = "Admin"
   u.password   = "password123"
+  u.password_confirmation = "password123"
   u.role       = "admin"
   u.active     = true
 end
@@ -64,6 +69,7 @@ User.find_or_create_by!(email: "agent@sunset.com", agency: sunset_agency) do |u|
   u.first_name = "Frank"
   u.last_name  = "Agent"
   u.password   = "password123"
+  u.password_confirmation = "password123"
   u.role       = "agent"
   u.active     = true
 end
