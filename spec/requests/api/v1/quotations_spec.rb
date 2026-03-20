@@ -5,7 +5,7 @@ RSpec.describe "Api::V1::Quotations", type: :request do
   let(:admin)       { create(:user, :admin, agency: agency) }
   let(:agent)       { create(:user, agency: agency) }
   let(:ops_user)    { create(:user, agency: agency, role: "operations") }
-  let(:finance_user){ create(:user, agency: agency, role: "finance") }
+  let(:finance_user) { create(:user, agency: agency, role: "finance") }
 
   def json
     JSON.parse(response.body)

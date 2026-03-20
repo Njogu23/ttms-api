@@ -40,7 +40,7 @@ RSpec.describe "Api::V1::QuotationDays", type: :request do
       get days_path, headers: auth_headers(token), as: :json
 
       day_numbers = json.map { |d| d["day_number"] }
-      expect(day_numbers).to eq([1, 2, 3])
+      expect(day_numbers).to eq([ 1, 2, 3 ])
     end
   end
 
