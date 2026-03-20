@@ -1,5 +1,8 @@
 class Agency < ApplicationRecord
   has_many :users, dependent: :destroy
+  has_many :suppliers, dependent: :destroy
+  has_many :services, dependent: :destroy
+  has_many :rates, dependent: :destroy
 
   validates :name, presence: true, length: { minimum: 2, maximum: 100 }
   validates :subdomain, presence: true, uniqueness: { case_sensitive: false },

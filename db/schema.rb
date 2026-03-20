@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_20_192318) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_20_200002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,6 +38,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_20_192318) do
     t.index ["jti"], name: "index_jwt_denylist_on_jti"
   end
 
+  create_table "rates", force: :cascade do |t|
+    t.bigint "agency_id", null: false
+    t.integer "amount_cents", null: false
+    t.datetime "created_at", null: false
+    t.string "currency", default: "USD", null: false
+    t.integer "pax_tier_max"
+    t.integer "pax_tier_min"
+    t.boolean "resident", default: false, null: false
+    t.string "season_name"
+    t.bigint "service_id", null: false
+    t.datetime "updated_at", null: false
+    t.date "valid_from"
+    t.date "valid_to"
+    t.index ["agency_id"], name: "index_rates_on_agency_id"
+    t.index ["resident"], name: "index_rates_on_resident"
+    t.index ["season_name"], name: "index_rates_on_season_name"
+    t.index ["service_id"], name: "index_rates_on_service_id"
+    t.index ["valid_from", "valid_to"], name: "index_rates_on_valid_from_and_valid_to"
+  end
+
+  create_table "services", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.bigint "agency_id", null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.string "service_type"
+    t.bigint "supplier_id", null: false
+    t.string "unit_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_services_on_active"
+    t.index ["agency_id"], name: "index_services_on_agency_id"
+    t.index ["supplier_id"], name: "index_services_on_supplier_id"
+    t.index ["unit_type"], name: "index_services_on_unit_type"
+  end
+
+  create_table "suppliers", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.bigint "agency_id", null: false
+    t.string "contact_email"
+    t.string "contact_phone"
+    t.datetime "created_at", null: false
+    t.string "location"
+    t.string "name", null: false
+    t.text "notes"
+    t.string "supplier_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_suppliers_on_active"
+    t.index ["agency_id"], name: "index_suppliers_on_agency_id"
+    t.index ["supplier_type"], name: "index_suppliers_on_supplier_type"
+  end
+
   create_table "users", force: :cascade do |t|
     t.boolean "active", default: true, null: false
     t.bigint "agency_id", null: false
@@ -63,5 +115,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_20_192318) do
     t.index ["role"], name: "index_users_on_role"
   end
 
+  add_foreign_key "rates", "agencies"
+  add_foreign_key "rates", "services"
+  add_foreign_key "services", "agencies"
+  add_foreign_key "services", "suppliers"
+  add_foreign_key "suppliers", "agencies"
   add_foreign_key "users", "agencies"
 end

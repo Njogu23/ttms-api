@@ -23,6 +23,13 @@ Rails.application.routes.draw do
       get "agencies", to: "agencies#show"
       patch "agencies", to: "agencies#update"
 
+      # Suppliers → Services → Rates
+      resources :suppliers do
+        resources :services do
+          resources :rates
+        end
+      end
+
       # Protected routes (uncomment as you build them)
       # resources :leads
       # resources :trips
