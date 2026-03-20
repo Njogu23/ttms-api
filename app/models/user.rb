@@ -3,13 +3,14 @@ class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :trackable,
+         :recoverable, :rememberable, :trackable,
          :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
 
 
   validates :first_name, :last_name, presence: true
   validates :role, presence: true, inclusion: { in: %w[admin agent operations finance] }
-  validates :email, uniqueness: { scope: :agency_id, case_sensitive: false }, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP },
+                    uniqueness: { scope: :agency_id, case_sensitive: false }
   validates :password, presence: true, length: { minimum: 8 }, if: :password_required?
   validates :password_confirmation, presence: true, if: :password_required?
 

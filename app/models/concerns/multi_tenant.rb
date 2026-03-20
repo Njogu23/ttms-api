@@ -4,7 +4,7 @@ module MultiTenant
   included do
     belongs_to :agency
 
-    default_scope { where(agency_id: Current.agency&.id) if Current.agency }
+    default_scope { where(agency_id: Current.agency&.id) }
 
     before_validation :set_agency_id, on: :create
 

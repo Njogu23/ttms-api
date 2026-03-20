@@ -11,7 +11,8 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     origins "localhost:3000",
             "127.0.0.1:3000",
             "localhost:3001",
-            "127.0.0.1:3001"
+            "127.0.0.1:3001",
+            "https://sturdy-space-guide-qjqx56p7p562x44r-3000.app.github.dev"
 
     resource "*",
       headers: :any,
