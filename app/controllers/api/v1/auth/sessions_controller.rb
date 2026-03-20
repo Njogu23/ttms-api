@@ -15,7 +15,7 @@ module Api
           end
 
           # Called after logout
-          def respond_to_on_destroy
+          def respond_to_on_destroy(non_navigational_status: :no_content)
             if request.headers["Authorization"].present?
               begin
                 # JWT is automatically revoked by devise-jwt
