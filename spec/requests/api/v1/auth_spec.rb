@@ -30,20 +30,20 @@ RSpec.describe "Authentication Flow", type: :request do
     end
 
     it "returns user data in response" do
-      post '/api/v1/auth/signup', params: valid_params, as: :json
+      post '/api/v1/auth/signup', params: valid_params, headers: { "X-Agency-Subdomain" => agency.subdomain }, as: :json
 
       expect(json['user']['email']).to eq('newagent@acme.com')
     end
 
     it "fails with missing fields" do
-      post '/api/v1/auth/signup', params: { user: { email: '' } }, as: :json
+      post '/api/v1/auth/signup', params: { user: { email: '' } }, headers: { "X-Agency-Subdomain" => agency.subdomain }, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
 
     it "fails if email already taken within the same agency" do
       create(:user, email: 'newagent@acme.com', agency: agency)
-      post '/api/v1/auth/signup', params: valid_params, as: :json
+      post '/api/v1/auth/signup', params: valid_params, headers: { "X-Agency-Subdomain" => agency.subdomain }, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end

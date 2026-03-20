@@ -42,6 +42,14 @@ class User < ApplicationRecord
     }
   end
 
+  def self.find_for_database_authentication(warden_conditions)
+    unscoped.find_by(email: warden_conditions[:email])
+  end
+
+  def self.find_for_jwt_authentication(sub)
+    unscoped.find(sub)
+  end
+
   protected
 
   def password_required?

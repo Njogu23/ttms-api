@@ -1,5 +1,6 @@
 class Current < ActiveSupport::CurrentAttributes
-  attribute :user, :Agency
+  attribute :user
+  attribute :agency
 
   def user_id
     user&.id

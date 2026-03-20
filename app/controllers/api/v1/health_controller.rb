@@ -83,7 +83,7 @@ module Api
         return if JwtDenylist.exists?(jti: payload["jti"])
 
         # Find the user using the subject (sub) field from the token payload
-        user = User.find_by(id: payload["sub"])
+        user = User.unscoped.find_by(id: payload["sub"])
 
         # Stop if the user does not exist
         return unless user
