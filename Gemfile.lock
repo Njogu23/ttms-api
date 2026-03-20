@@ -89,7 +89,7 @@ GEM
     blueprinter (1.2.1)
     bootsnap (1.23.0)
       msgpack (~> 1.2)
-    brakeman (8.0.2)
+    brakeman (8.0.4)
       racc
     builder (3.3.0)
     bullet (8.1.0)
@@ -563,7 +563,7 @@ DEPENDENCIES
   annotate
   blueprinter
   bootsnap
-  brakeman (~> 8.0)
+  brakeman (~> 8.0.4)
   bullet
   bundler-audit
   database_cleaner-active_record
