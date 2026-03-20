@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -e
+
+echo "🚀 Running pre-push checks..."
+
+echo ""
+echo "→ 1/4 RuboCop (linting)..."
+bin/rubocop
+
+echo ""
+echo "→ 2/4 RSpec (tests)..."
+bin/rspec
+
+echo ""
+echo "→ 3/4 Bundler-audit (dependency vulnerabilities)..."
+bin/bundler-audit
+
+echo ""
+echo "→ 4/4 Brakeman (security scan)..."
+bin/brakeman --no-pager -q
+
+echo ""
+echo "✅ All checks passed! Pushing..."
