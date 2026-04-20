@@ -1,229 +1,527 @@
-# Multi-Tenant SaaS Rails API
+# API Developer Guide
 
-This is a **multi-tenant API-first Rails application** designed for subscription-based SaaS businesses. It supports user authentication, multi-agency tenancy, background jobs, billing, email notifications, PDF generation, and health monitoring.
+**Version:** 1.0  
+**Base URL:** `https://yourdomain.com/api/v1`  
+**Format:** All requests and responses use JSON.
 
 ---
 
 ## Table of Contents
 
-1. [System Overview](#system-overview)
-2. [Tech Stack](#tech-stack)
-3. [Authentication & Authorization](#authentication--authorization)
-4. [Multi-Tenancy](#multi-tenancy)
-5. [Background Jobs](#background-jobs)
-6. [API Endpoints](#api-endpoints)
-7. [Payments & Billing](#payments--billing)
-8. [PDF & Google Calendar Integration](#pdf--google-calendar-integration)
-9. [Health Checks](#health-checks)
-10. [Setup Instructions](#setup-instructions)
-11. [Testing](#testing)
-12. [Error Handling & Monitoring](#error-handling--monitoring)
+1. [Getting Started](#1-getting-started)
+2. [Authentication](#2-authentication)
+3. [Common Operations](#3-common-operations)
+4. [Error Handling](#4-error-handling)
+5. [Best Practices](#5-best-practices)
 
 ---
 
-## System Overview
+## 1. Getting Started
 
-The application is designed to manage **agencies and users**, with each user belonging to a specific agency. It provides an API-first architecture suitable for consumption by a front-end SPA (e.g., Next.js).
+### Base URL
 
-Key features:
+All API endpoints are prefixed with:
+https://yourdomain.com/api/v1
 
-- Multi-tenant design (users belong to agencies)
-- JWT-based authentication
-- Role-based authorization via Pundit
-- Background jobs for async tasks
-- Stripe-based billing
-- Email notifications (Resend)
-- PDF generation (Prawn)
-- Health and infrastructure monitoring
+### Prerequisites
 
----
+- All endpoints (except `GET /health`) require authentication.
+- All requests must include the header:
+Content-Type: application/json
+Accept: application/json
 
-## Tech Stack
+### Health Check
 
-| Layer | Technology / Gem |
-|-------|-----------------|
-| Framework | Rails 8.1 |
-| Database | PostgreSQL |
-| Authentication | Devise + Devise-JWT |
-| Authorization | Pundit |
-| Background Jobs | solid_queue / Sidekiq (optional) |
-| Serialization | Blueprinter |
-| Pagination | Pagy |
-| Payments | Stripe |
-| Email | Resend |
-| PDF / Documents | Prawn + Prawn-table |
-| Monitoring | Sentry |
-| Testing | RSpec + FactoryBot |
+Verify the API is reachable before integrating:
 
----
-
-## Authentication & Authorization
-
-- **JWT-based stateless API authentication**
-- **Devise** handles user registration, login, logout
-- **Pundit** handles permissions for protected resources
-- Endpoints for auth are versioned: `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/signup`
-
----
-
-## Multi-Tenancy
-
-- Users belong to agencies (`User → belongs_to :agency`)
-- Request-scoped global state is maintained in `Current.user` and `Current.agency`
-- Controllers use `Current` to automatically scope queries and enforce tenant boundaries
-
----
-
-## Background Jobs
-
-- Rails 8 **solid_queue** (built-in) for async jobs
-- Optional **Sidekiq + Redis** for scheduled jobs or more complex workflows
-- Used for:
-  - Sending emails
-  - Invoice generation
-  - Reminders and scheduled notifications
-  - PDF report generation
-
----
-
-## API Endpoints
-
-- **Versioned API:** `/api/v1/...`
-- **Key endpoints:**
-
-| Endpoint | Method | Description |
-|----------|--------|------------|
-| `/api/v1/health` | GET | Public health check for monitoring |
-| `/api/v1/agencies` | GET | Retrieve agency details (admin only) |
-| `/api/v1/agencies` | PATCH | Update agency details (admin only) |
-| `/api/v1/auth/login` | POST | User login |
-| `/api/v1/auth/logout` | DELETE | User logout |
-| `/api/v1/auth/signup` | POST | User registration |
-
-- Future endpoints may include:
-  - `/api/v1/leads`
-  - `/api/v1/trips`
-
----
-
-## Payments & Billing
-
-- Stripe integration for subscription billing
-- Supports recurring plans and payment processing
-- Billing tasks can be run asynchronously via background jobs
-
----
-
-## PDF & Google Calendar Integration
-
-- **Prawn** is used for PDF invoice and quote generation
-- **Google Calendar API** integration enables event scheduling and reminders
-
----
-
-## Health Checks
-
-- `/api/v1/health` → returns JSON including:
-  - Database connection
-  - Redis connection
-  - Optional authentication status
-  - Current tenant info
-- `/up` → Rails built-in infrastructure health endpoint, useful for Docker/Kubernetes monitoring
-
----
-
-## Setup Instructions
-
-1. Clone the repository:
-
-```bash
-git clone <repo-url>
-cd <repo-folder>
+```http
+GET /api/v1/health
 ```
 
-2. Install dependencies:
-
-```bash
-bundle install
-```
-
-3. Set up environment variables:
-
-```bash
-cp .env.example .env
-# Fill in database, Stripe, JWT secrets, etc.
-```
-
-4. Setup database:
-
-```bash
-rails db:create
-rails db:migrate
-rails db:seed
-```
-
-5. Set up pre-push hooks:
-
-```bash
-cp bin/pre-push .git/hooks/pre-push
-chmod +x .git/hooks/pre-push
-```
-
-This installs a Git pre-push hook that automatically runs the following checks before every `git push`:
-
-- **RuboCop** — code linting and style enforcement
-- **RSpec** — full test suite
-- **Bundler Audit** — dependency vulnerability scanning
-- **Brakeman** — static security analysis
-
-If any check fails, the push is blocked until the issue is resolved.
-
-6. Start Rails server:
-
-```bash
-rails s
-```
-
-7. Optional: Start background jobs
-
-```bash
-# For solid_queue
-rails queue:work
-# Or for Sidekiq
-bundle exec sidekiq
+**Response `200 OK`:**
+```json
+{ "status": "ok" }
 ```
 
 ---
 
-## Testing
+## 2. Authentication
 
-Run RSpec tests:
+The API uses **token-based authentication** via Devise. Tokens are issued on login and must be sent with every subsequent request.
 
-```bash
-bundle exec rspec
+### Sign Up
+
+```http
+POST /api/v1/auth/signup
 ```
 
-Factories and seed data are available via FactoryBot and Faker.
+**Request body:**
+```json
+{
+  "user": {
+    "email": "dev@example.com",
+    "password": "securepassword",
+    "password_confirmation": "securepassword"
+  }
+}
+```
+
+**Response `201 Created`:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "user": {
+    "id": 1,
+    "email": "dev@example.com"
+  }
+}
+```
 
 ---
 
-## Error Handling & Monitoring
+### Log In
 
-Standardized JSON responses for:
+```http
+POST /api/v1/auth/login
+```
 
-- `ActiveRecord::RecordNotFound` → 404
-- `ActiveRecord::RecordInvalid` → 422
-- `Pundit::NotAuthorizedError` → 403
+**Request body:**
+```json
+{
+  "user": {
+    "email": "dev@example.com",
+    "password": "securepassword"
+  }
+}
+```
 
-Production error tracking via Sentry.
-
-Bullet gem used in development to detect N+1 queries.
+**Response `200 OK`:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "user": {
+    "id": 1,
+    "email": "dev@example.com"
+  }
+}
+```
 
 ---
 
-## Notes
+### Log Out
 
-- API is JSON-only
-- Cross-origin requests are allowed (e.g., for Next.js front-end)
-- Designed to scale with multi-tenancy and async job processing
-- Versioned endpoints (`/api/v1`) allow smooth API upgrades
+```http
+DELETE /api/v1/auth/logout
+Authorization: Bearer <token>
+```
+
+**Response `200 OK`:**
+```json
+{ "message": "Logged out successfully." }
+```
+
+---
+
+### Sending the Auth Token
+
+Include the token in the `Authorization` header on every authenticated request:
+
+```http
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+```
+
+**Example with curl:**
+```bash
+curl -X GET https://yourdomain.com/api/v1/agencies \
+  -H "Authorization: Bearer <your_token>" \
+  -H "Accept: application/json"
+```
+
+---
+
+## 3. Common Operations
+
+### 3.1 Agency Management
+
+> **Note:** Agency endpoints are admin-only. Non-admin requests will receive `403 Forbidden`.
+
+#### Get Agency Details
+
+```http
+GET /api/v1/agencies
+Authorization: Bearer <token>
+```
+
+**Response `200 OK`:**
+```json
+{
+  "id": 1,
+  "name": "Acme Travel",
+  "email": "admin@acme.com"
+}
+```
+
+#### Update Agency Details
+
+```http
+PATCH /api/v1/agencies
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+**Request body:**
+```json
+{
+  "agency": {
+    "name": "Acme Travel Co.",
+    "email": "newadmin@acme.com"
+  }
+}
+```
+
+**Response `200 OK`:**
+```json
+{
+  "id": 1,
+  "name": "Acme Travel Co.",
+  "email": "newadmin@acme.com"
+}
+```
+
+---
+
+### 3.2 Suppliers
+
+Suppliers are the top level of the `Suppliers → Services → Rates` hierarchy.
+
+#### List Suppliers
+
+```http
+GET /api/v1/suppliers
+Authorization: Bearer <token>
+```
+
+#### Create a Supplier
+
+```http
+POST /api/v1/suppliers
+Authorization: Bearer <token>
+```
+
+**Request body:**
+```json
+{
+  "supplier": {
+    "name": "Safari Camps Ltd.",
+    "contact_email": "info@safaricamps.com"
+  }
+}
+```
+
+#### Get a Supplier
+
+```http
+GET /api/v1/suppliers/:id
+Authorization: Bearer <token>
+```
+
+#### Update a Supplier
+
+```http
+PATCH /api/v1/suppliers/:id
+Authorization: Bearer <token>
+```
+
+#### Delete a Supplier
+
+```http
+DELETE /api/v1/suppliers/:id
+Authorization: Bearer <token>
+```
+
+---
+
+### 3.3 Services
+
+Services are scoped to a parent supplier.
+
+#### List Services for a Supplier
+
+```http
+GET /api/v1/suppliers/:supplier_id/services
+Authorization: Bearer <token>
+```
+
+#### Create a Service
+
+```http
+POST /api/v1/suppliers/:supplier_id/services
+Authorization: Bearer <token>
+```
+
+**Request body:**
+```json
+{
+  "service": {
+    "name": "Game Drive",
+    "description": "Full-day game drive with guide"
+  }
+}
+```
+
+#### Get / Update / Delete a Service
+
+```http
+GET    /api/v1/suppliers/:supplier_id/services/:id
+PATCH  /api/v1/suppliers/:supplier_id/services/:id
+DELETE /api/v1/suppliers/:supplier_id/services/:id
+```
+
+---
+
+### 3.4 Rates
+
+Rates are scoped to a specific service under a supplier.
+
+#### List Rates
+
+```http
+GET /api/v1/suppliers/:supplier_id/services/:service_id/rates
+Authorization: Bearer <token>
+```
+
+#### Create a Rate
+
+```http
+POST /api/v1/suppliers/:supplier_id/services/:service_id/rates
+Authorization: Bearer <token>
+```
+
+**Request body:**
+```json
+{
+  "rate": {
+    "amount": 150.00,
+    "currency": "USD",
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31"
+  }
+}
+```
+
+#### Get / Update / Delete a Rate
+
+```http
+GET    /api/v1/suppliers/:supplier_id/services/:service_id/rates/:id
+PATCH  /api/v1/suppliers/:supplier_id/services/:service_id/rates/:id
+DELETE /api/v1/suppliers/:supplier_id/services/:service_id/rates/:id
+```
+
+---
+
+### 3.5 Quotations
+
+#### List Quotations
+
+```http
+GET /api/v1/quotations
+Authorization: Bearer <token>
+```
+
+#### Create a Quotation
+
+```http
+POST /api/v1/quotations
+Authorization: Bearer <token>
+```
+
+**Request body:**
+```json
+{
+  "quotation": {
+    "title": "Kenya Safari 7 Days",
+    "client_name": "John Doe",
+    "start_date": "2026-07-01"
+  }
+}
+```
+
+#### Recalculate a Quotation
+
+Triggers server-side repricing of all items in the quotation:
+
+```http
+POST /api/v1/quotations/:id/recalculate
+Authorization: Bearer <token>
+```
+
+**Response `200 OK`:**
+```json
+{
+  "id": 42,
+  "total": 3200.00,
+  "status": "recalculated"
+}
+```
+
+---
+
+### 3.6 Quotation Days
+
+Days represent individual itinerary days within a quotation.
+
+#### List Days
+
+```http
+GET /api/v1/quotations/:quotation_id/quotation_days
+Authorization: Bearer <token>
+```
+
+#### Create a Day
+
+```http
+POST /api/v1/quotations/:quotation_id/quotation_days
+Authorization: Bearer <token>
+```
+
+**Request body:**
+```json
+{
+  "quotation_day": {
+    "date": "2026-07-01",
+    "label": "Arrival & Transfer"
+  }
+}
+```
+
+---
+
+### 3.7 Quotation Items
+
+Items are individual services or line entries within a quotation day.
+
+#### List Items for a Day
+
+```http
+GET /api/v1/quotations/:quotation_id/quotation_days/:quotation_day_id/quotation_items
+Authorization: Bearer <token>
+```
+
+#### Create an Item
+
+```http
+POST /api/v1/quotations/:quotation_id/quotation_days/:quotation_day_id/quotation_items
+Authorization: Bearer <token>
+```
+
+**Request body:**
+```json
+{
+  "quotation_item": {
+    "service_id": 5,
+    "rate_id": 12,
+    "quantity": 2,
+    "notes": "Airport pickup for 2 pax"
+  }
+}
+```
+
+---
+
+## 4. Error Handling
+
+All errors return a JSON body with a consistent structure. Use the HTTP status code as the primary signal and the body for debugging detail.
+
+### Error Response Shapes
+
+#### `400 Bad Request`
+Malformed request syntax or missing required parameters.
+```json
+{ "error": "param is missing or the value is empty: quotation" }
+```
+
+#### `401 Unauthorized`
+Missing or invalid authentication token.
+```json
+{ "error": "You need to sign in or sign up before continuing." }
+```
+
+#### `403 Forbidden`
+Authenticated but not permitted for this action.
+```json
+{ "error": "You are not authorized to perform this action" }
+```
+
+#### `404 Not Found`
+The requested resource does not exist (or does not belong to your agency).
+```json
+{ "error": "Couldn't find Supplier with 'id'=999" }
+```
+
+#### `422 Unprocessable Entity`
+Validation failed. The `errors` array contains human-readable messages per field.
+```json
+{
+  "errors": [
+    "Name can't be blank",
+    "Amount must be greater than 0"
+  ]
+}
+```
+
+#### `500 Internal Server Error`
+An unexpected server-side failure. Retry with exponential backoff; if the issue persists, contact support with the request ID if provided.
+
+---
+
+### Troubleshooting Reference
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `401` on every request | Token missing or expired | Re-authenticate via `POST /auth/login` |
+| `403` on agency endpoints | User is not an admin | Use an admin account |
+| `404` on nested routes | Wrong parent ID | Verify `:supplier_id` / `:quotation_id` belongs to your agency |
+| `422` on create/update | Validation failure | Read `errors` array and correct the payload |
+| `500` intermittently | Transient server error | Retry with backoff (see Best Practices) |
+
+---
+
+## 5. Best Practices
+
+### Authentication
+
+- Store tokens in memory or a secure store — never in `localStorage` in browser environments.
+- Refresh tokens proactively: detect `401` responses and re-authenticate before retrying the original request.
+- Log out explicitly when a session ends to invalidate the server-side token.
+
+### Request Construction
+
+- Always send `Content-Type: application/json` and `Accept: application/json`.
+- Wrap request bodies in the resource key (e.g., `{ "supplier": { ... } }`) to match Rails strong-parameters conventions.
+- Validate nested IDs before building deep URLs (`/suppliers/:supplier_id/services/:service_id/rates`).
+
+### Pagination
+
+The API does not currently document pagination headers — default to requesting resources and implementing client-side limits. Monitor response sizes and coordinate with the backend team as data volumes grow.
+
+### Idempotency
+
+- `GET`, `PATCH`, and `DELETE` are safe to retry on network failure.
+- `POST` is **not** idempotent. Guard against duplicate submissions (e.g., disable the submit button after the first click, or check for an existing record before creating).
+
+### Retries & Backoff
+
+For `5xx` errors or network timeouts, use truncated exponential backoff:
+delay = min(base * 2^attempt + jitter, max_delay)
+
+Example values: `base = 500ms`, `max_delay = 10s`, `max_attempts = 4`.
+
+Do **not** retry `4xx` errors — they indicate client-side issues that a retry will not resolve.
+
+### Scoping & Multi-tenancy
+
+All data is scoped to the **agency** of the authenticated user. You will never see or be able to modify another agency's resources; a missing record returns `404`, not a data leak.
+
+### Versioning
+
+The current API version is **v1**, reflected in the base path `/api/v1/`. Future breaking changes will be introduced under `/api/v2/` with an advance deprecation notice. Pin your integrations to a specific version path to avoid unexpected breakage.
