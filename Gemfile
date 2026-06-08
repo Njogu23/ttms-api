@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Core Rails
-gem "rails", "~> 8.1.1"
+gem "rails", "~> 8.1.3"
 gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 
@@ -18,7 +18,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Active Storage (for future file uploads)
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 
 # Windows support
 gem "tzinfo-data", platforms: %i[ windows jruby ]
